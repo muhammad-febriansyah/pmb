@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Mahasiswa;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+class StatistikService
+{
+    /**
+     * @return array{
+     *   total_mahasiswa: int,
+     *   lulus: int,
+     *   daftar_ulang: int,
+     *   verifikasi_berkas: int,
+     *   user_aktif: int
+     * }
+     */
+    public function ringkasan(?int $tahunAjaran = null): array
+    {
+        $q = Mahasiswa::query();
+        $qSeleksi = DB::table('mahasiswa_seleksi')
+            ->join('mahasiswa', 'mahasiswa.id', '=', 'mahasiswa_seleksi.mahasiswa_id');
+
+        if ($tahunAjaran) {
+            $q->where('tahun_ajaran', $tahunAjaran);
+            $qSeleksi->where('mahasiswa.tahun_ajaran', $tahunAjaran);
+        }
+
+        return [
+            'total_mahasiswa' => $q->count(),
+            'lulus' => (clone $qSeleksi)->whereRaw('LOWER(mahasiswa_seleksi.status_seleksi) = ?', ['lulus'])->count(),
+            'daftar_ulang' => (clone $qSeleksi)->where('mahasiswa_seleksi.daftar_ulang', true)->count(),
+            'verifikasi_berkas' => (clone $qSeleksi)->where('mahasiswa_seleksi.verifikasi_berkas', true)->count(),
+            'user_aktif' => User::where('block', false)->count(),
+        ];
+    }
+
+    /**
+     * Breakdown by jalur pendaftaran.
+     * @return array<int, array{label: string, jumlah: int}>
+     */
+    public function perJalur(?int $tahunAjaran = null): array
+    {
+        return Mahasiswa::query()
+            ->selectRaw('jalur_pendaftarans.nama as label, count(mahasiswa.id) as jumlah')
+            ->leftJoin('jalur_pendaftarans', 'jalur_pendaftarans.id', '=', 'mahasiswa.jalur_pendaftaran_id')
+            ->when($tahunAjaran, fn ($q) => $q->where('mahasiswa.tahun_ajaran', $tahunAjaran))
+            ->groupBy('jalur_pendaftarans.nama')
+            ->orderByDesc('jumlah')
+            ->get()
+            ->map(fn ($r) => ['label' => $r->label ?: 'Tidak Diketahui', 'jumlah' => (int) $r->jumlah])
+            ->all();
+    }
+
+    /**
+     * Breakdown by program studi (pilihan pertama).
+     * @return array<int, array{label: string, jumlah: int}>
+     */
+    public function perProdi(?int $tahunAjaran = null): array
+    {
+        return DB::table('mahasiswa_pilihan_prodi')
+            ->selectRaw('program_studis.singkatan as label, count(mahasiswa_pilihan_prodi.id) as jumlah')
+            ->join('program_studis', 'program_studis.id', '=', 'mahasiswa_pilihan_prodi.program_studi_id')
+            ->join('mahasiswa', 'mahasiswa.id', '=', 'mahasiswa_pilihan_prodi.mahasiswa_id')
+            ->where('mahasiswa_pilihan_prodi.urutan', 1)
+            ->when($tahunAjaran, fn ($q) => $q->where('mahasiswa.tahun_ajaran', $tahunAjaran))
+            ->groupBy('program_studis.singkatan')
+            ->orderByDesc('jumlah')
+            ->get()
+            ->map(fn ($r) => ['label' => $r->label ?: 'Tidak Diketahui', 'jumlah' => (int) $r->jumlah])
+            ->all();
+    }
+
+    /**
+     * Breakdown by status seleksi.
+     * @return array<int, array{label: string, jumlah: int}>
+     */
+    public function perStatusSeleksi(?int $tahunAjaran = null): array
+    {
+        return DB::table('mahasiswa')
+            ->selectRaw('coalesce(upper(mahasiswa_seleksi.status_seleksi), "BELUM") as label, count(mahasiswa.id) as jumlah')
+            ->leftJoin('mahasiswa_seleksi', 'mahasiswa_seleksi.mahasiswa_id', '=', 'mahasiswa.id')
+            ->when($tahunAjaran, fn ($q) => $q->where('mahasiswa.tahun_ajaran', $tahunAjaran))
+            ->groupBy('label')
+            ->orderByDesc('jumlah')
+            ->get()
+            ->map(fn ($r) => ['label' => $r->label, 'jumlah' => (int) $r->jumlah])
+            ->all();
+    }
+
+    /**
+     * Breakdown by jenjang.
+     * @return array<int, array{label: string, jumlah: int}>
+     */
+    public function perJenjang(?int $tahunAjaran = null): array
+    {
+        return Mahasiswa::query()
+            ->selectRaw('jenjang_studis.singkatan as label, count(mahasiswa.id) as jumlah')
+            ->leftJoin('jenjang_studis', 'jenjang_studis.id', '=', 'mahasiswa.jenjang_studi_id')
+            ->when($tahunAjaran, fn ($q) => $q->where('mahasiswa.tahun_ajaran', $tahunAjaran))
+            ->groupBy('jenjang_studis.singkatan')
+            ->orderBy('jenjang_studis.singkatan')
+            ->get()
+            ->map(fn ($r) => ['label' => $r->label ?: 'Lain-lain', 'jumlah' => (int) $r->jumlah])
+            ->all();
+    }
+
+    /**
+     * Trend pendaftaran per bulan (12 bulan terakhir).
+     * @return array<int, array{label: string, jumlah: int}>
+     */
+    public function trendPendaftaran(?int $tahunAjaran = null): array
+    {
+        $rows = Mahasiswa::query()
+            ->selectRaw("DATE_FORMAT(tgl_daftar, '%Y-%m') as bln, count(id) as jumlah")
+            ->whereNotNull('tgl_daftar')
+            ->when($tahunAjaran, fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
+            ->groupBy('bln')
+            ->orderBy('bln')
+            ->get()
+            ->keyBy('bln');
+
+        // Always render last 12 months even if no data
+        $result = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $key = now()->subMonths($i)->format('Y-m');
+            $result[] = [
+                'label' => now()->subMonths($i)->translatedFormat('M Y'),
+                'jumlah' => isset($rows[$key]) ? (int) $rows[$key]->jumlah : 0,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Daftar tahun ajaran yang ada di data, untuk dropdown filter.
+     * @return array<int, int>
+     */
+    public function tahunAjaranList(): array
+    {
+        return Mahasiswa::query()
+            ->whereNotNull('tahun_ajaran')
+            ->distinct()
+            ->orderByDesc('tahun_ajaran')
+            ->pluck('tahun_ajaran')
+            ->map(fn ($v) => (int) $v)
+            ->all();
+    }
+}
