@@ -33,44 +33,68 @@
             <div class="modal-content">
                 <form id="form-jalur">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="modal-jalur-title">Tambah Jalur</h5>
+                        <div>
+                            <h5 class="modal-title" id="modal-jalur-title">Tambah Jalur</h5>
+                            <div class="modal-subtitle">Jalur penerimaan mahasiswa baru (reguler, mandiri, beasiswa, dll)</div>
+                        </div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-6 form-group">
-                                <label>Nama <span class="text-danger">*</span></label>
-                                <input type="text" name="nama" class="form-control" required>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Identitas Jalur</div>
+                            <div class="row">
+                                <div class="col-md-6 form-group">
+                                    <label>Nama <span class="text-danger">*</span></label>
+                                    <input type="text" name="nama" class="form-control" required>
+                                    <small class="form-text text-muted">Nama resmi jalur pendaftaran</small>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    <label>Subnama</label>
+                                    <input type="text" name="subnama" class="form-control">
+                                    <small class="form-text text-muted">Nama tambahan (opsional)</small>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    <label>Jenjang Studi</label>
+                                    <select name="jenjang_studi_id" class="form-control">
+                                        <option value="">— Semua —</option>
+                                        @foreach ($jenjangList as $j)
+                                            <option value="{{ $j->id }}">{{ $j->nama }}</option>
+                                        @endforeach
+                                    </select>
+                                    <small class="form-text text-muted">Kosongkan jika berlaku untuk semua jenjang</small>
+                                </div>
                             </div>
-                            <div class="col-md-3 form-group">
-                                <label>Subnama</label>
-                                <input type="text" name="subnama" class="form-control">
+                        </div>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Konten</div>
+                            <div class="row">
+                                <div class="col-md-8 form-group">
+                                    <label>Penjelasan Singkat</label>
+                                    <input type="text" name="penjelasan" class="form-control" maxlength="200">
+                                    <small class="form-text text-muted">Kalimat singkat, maks 200 karakter</small>
+                                </div>
+                                <div class="col-12 form-group">
+                                    <label>Deskripsi</label>
+                                    <textarea name="deskripsi" class="form-control" rows="4"></textarea>
+                                </div>
                             </div>
-                            <div class="col-md-3 form-group">
-                                <label>Jenjang Studi</label>
-                                <select name="jenjang_studi_id" class="form-control">
-                                    <option value="">— Semua —</option>
-                                    @foreach ($jenjangList as $j)
-                                        <option value="{{ $j->id }}">{{ $j->nama }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label>SEO Slug</label>
-                                <input type="text" name="seo" class="form-control">
-                            </div>
-                            <div class="col-md-6 form-group">
-                                <label>Penjelasan Singkat</label>
-                                <input type="text" name="penjelasan" class="form-control" maxlength="200">
-                            </div>
-                            <div class="col-12 form-group">
-                                <label>Deskripsi</label>
-                                <textarea name="deskripsi" class="form-control" rows="4"></textarea>
-                            </div>
-                            <div class="col-12">
-                                <div class="custom-control custom-switch">
-                                    <input type="checkbox" id="jalur-aktif" name="aktif" value="1" class="custom-control-input">
-                                    <label class="custom-control-label" for="jalur-aktif">Aktif</label>
+                        </div>
+                        <div class="modal-section">
+                            <div class="modal-section-title">SEO &amp; Status</div>
+                            <div class="row">
+                                <div class="col-md-8 form-group">
+                                    <label>SEO Slug</label>
+                                    <input type="text" name="seo" class="form-control">
+                                    <small class="form-text text-muted">Slug URL, contoh: jalur-reguler</small>
+                                </div>
+                                <div class="col-12">
+                                    <div class="modal-toggle-row">
+                                        <div class="custom-control custom-switch mb-0">
+                                            <input type="checkbox" id="jalur-aktif" name="aktif" value="1" class="custom-control-input">
+                                            <label class="custom-control-label" for="jalur-aktif"></label>
+                                        </div>
+                                        <div><div class="toggle-label">Aktif</div><div class="toggle-sub">Jalur tersedia untuk pendaftaran</div></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

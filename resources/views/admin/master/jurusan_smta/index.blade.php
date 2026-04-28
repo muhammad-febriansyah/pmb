@@ -36,12 +36,14 @@
                 <form id="form-jurusan">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-jurusan-title">Tambah Jurusan SMTA</h5>
+                        <div class="modal-subtitle">Jurusan asal sekolah calon mahasiswa</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-group">
                             <label>Nama Jurusan SMTA <span class="text-danger">*</span></label>
                             <input type="text" name="nama" class="form-control" maxlength="150" required>
+                            <div class="field-hint">Nama jurusan/peminatan di SMTA</div>
                         </div>
                         <div class="form-group">
                             <label>Program Studi Terkait</label>
@@ -50,11 +52,17 @@
                                     <option value="{{ $prodi->id }}">{{ $prodi->nama }}</option>
                                 @endforeach
                             </select>
-                            <small class="form-text text-muted text-info">Pilih program studi yang memperbolehkan jurusan SMTA ini mendaftar.</small>
+                            <div class="field-hint">Pilih program studi yang menerima lulusan jurusan ini</div>
                         </div>
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" id="jurusan-aktif" name="aktif" value="1" class="custom-control-input">
-                            <label class="custom-control-label" for="jurusan-aktif">Aktif</label>
+                        <div class="modal-toggle-row mt-3">
+                            <div class="custom-control custom-switch mb-0">
+                                <input type="checkbox" id="jurusan-aktif" name="aktif" value="1" class="custom-control-input">
+                                <label class="custom-control-label" for="jurusan-aktif"></label>
+                            </div>
+                            <div>
+                                <div class="toggle-label">Aktif</div>
+                                <div class="toggle-sub">Data akan tersedia sebagai pilihan</div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

@@ -3,12 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $pmb->web_name ?? 'STIE AMKOP' }} — Penerimaan Mahasiswa Baru {{ $tahunAjaran }}/{{ $tahunAjaran + 1 }}</title>
-    <meta name="description" content="Pendaftaran mahasiswa baru {{ $pmb->web_name ?? 'STIE AMKOP' }} tahun akademik {{ $tahunAjaran }}/{{ $tahunAjaran + 1 }}.">
+    @php
+        $siteName = $pmb->web_name ?? 'STIE AMKOP';
+        $seoTitle = $siteName . ' — Penerimaan Mahasiswa Baru ' . $tahunAjaran . '/' . ($tahunAjaran + 1);
+        $seoDesc  = $pmb->web_meta ?? ('Pendaftaran mahasiswa baru ' . $siteName . ' tahun akademik ' . $tahunAjaran . '/' . ($tahunAjaran + 1) . '.');
+        $seoKeys  = $pmb->web_keyword ?? '';
+        $seoLogo  = !empty($pmb->logo)    ? asset('storage/settings/' . $pmb->logo)    : asset('vendors/images/favicon-32x32.png');
+        $seoFav   = !empty($pmb->favicon) ? asset('storage/settings/' . $pmb->favicon) : asset('vendors/images/favicon-32x32.png');
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    @if ($seoKeys)<meta name="keywords" content="{{ $seoKeys }}">@endif
+
+    {{-- Open Graph --}}
+    <meta property="og:type"        content="website">
+    <meta property="og:url"         content="{{ url()->current() }}">
+    <meta property="og:title"       content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:image"       content="{{ $seoLogo }}">
+    <meta property="og:site_name"   content="{{ $siteName }}">
+
+    {{-- Twitter Card --}}
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image"       content="{{ $seoLogo }}">
+
+    <link rel="icon" type="image/png" href="{{ $seoFav }}">
+    <link rel="apple-touch-icon"      href="{{ $seoLogo }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ asset('vendors/styles/icon-font.min.css') }}">
 
     <style>
         :root {
@@ -114,26 +141,13 @@
         .brand {
             display: flex; align-items: center; gap: 12px;
         }
-        .brand-mark {
-            width: 44px; height: 44px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
-            color: #fff;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 22px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
+        .brand-logo-img {
+            max-height: 44px; max-width: 180px;
+            object-fit: contain;
         }
-        .brand-text { line-height: 1.15; }
-        .brand-text strong {
-            font-weight: 700; font-size: 16.5px;
-            display: block; letter-spacing: -0.01em;
-            color: var(--text);
-        }
-        .brand-text small {
-            font-size: 11px; font-weight: 500;
-            color: var(--text-3);
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
+        .brand-logo-fallback {
+            font-weight: 700; font-size: 18px;
+            color: var(--text); letter-spacing: -0.01em;
         }
         .nav-menu {
             display: flex; gap: 4px; align-items: center;
@@ -188,7 +202,7 @@
         @media (max-width: 540px) {
             .nav-cta .btn-ghost { display: none; }
             .brand-text small { display: none; }
-            .brand-mark { width: 40px; height: 40px; font-size: 19px; }
+            .brand-logo-img { max-height: 36px; }
         }
 
         /* ===== Hero ===== */
@@ -971,10 +985,10 @@
             </div>
             <div class="top-bar-meta">
                 <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $pmb->panitia_wa ?? '6281144441965') }}" target="_blank">
-                    <span class="hide-sm">📱</span> {{ $pmb->panitia_wa ?? '0811-4444-1965' }}
+                    <i class="dw dw-smartphone hide-sm"></i> {{ $pmb->panitia_wa ?? '0811-4444-1965' }}
                 </a>
                 <a href="mailto:{{ $pmb->panitia_email ?? 'pmb@stieamkop.ac.id' }}" class="hide-sm">
-                    ✉ {{ $pmb->panitia_email ?? 'pmb@stieamkop.ac.id' }}
+                    <i class="dw dw-mail"></i> {{ $pmb->panitia_email ?? 'pmb@stieamkop.ac.id' }}
                 </a>
             </div>
         </div>
@@ -986,11 +1000,11 @@
     <div class="container">
         <div class="nav-inner">
             <a href="/" class="brand">
-                <div class="brand-mark">A</div>
-                <div class="brand-text">
-                    <strong>{{ $pmb->web_name ?? 'STIE AMKOP' }}</strong>
-                    <small>PMB · Makassar</small>
-                </div>
+                @if (!empty($pmb->logo))
+                    <img src="{{ asset('storage/settings/' . $pmb->logo) }}" alt="{{ $pmb->web_name ?? 'PMB' }}" class="brand-logo-img">
+                @else
+                    <span class="brand-logo-fallback">{{ $pmb->web_name ?? 'PMB' }}</span>
+                @endif
             </a>
             <div class="nav-menu">
                 <a href="#alur">Alur Pendaftaran</a>
@@ -1329,11 +1343,11 @@
         <div class="footer-grid">
             <div class="footer-brand">
                 <div class="brand">
-                    <div class="brand-mark">A</div>
-                    <div class="brand-text">
-                        <strong>{{ $pmb->web_name ?? 'STIE AMKOP' }}</strong>
-                        <small>Penerimaan Mahasiswa Baru</small>
-                    </div>
+                    @if (!empty($pmb->logo))
+                        <img src="{{ asset('storage/settings/' . $pmb->logo) }}" alt="{{ $pmb->web_name ?? 'PMB' }}" class="brand-logo-img">
+                    @else
+                        <span class="brand-logo-fallback" style="color:#fff;">{{ $pmb->web_name ?? 'PMB' }}</span>
+                    @endif
                 </div>
                 <p class="footer-tagline">
                     Kampus yang membentuk pemimpin baru ekonomi Indonesia Timur. Bergabunglah dengan kami dan wujudkan masa depanmu.

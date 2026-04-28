@@ -32,20 +32,28 @@
                 <form id="form-agama">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-agama-title">Tambah Agama</h5>
+                        <div class="modal-subtitle">Data referensi agama sesuai standar Dikti</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-group">
                             <label>Kode Dikti</label>
                             <input type="text" name="dikti_code" class="form-control" maxlength="10">
+                            <small class="field-hint">Kode sesuai standar Dikti (opsional)</small>
                         </div>
                         <div class="form-group">
                             <label>Nama <span class="text-danger">*</span></label>
                             <input type="text" name="nama" class="form-control" required>
                         </div>
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" id="agama-aktif" name="aktif" value="1" class="custom-control-input">
-                            <label class="custom-control-label" for="agama-aktif">Aktif</label>
+                        <div class="modal-toggle-row mt-3">
+                            <div class="custom-control custom-switch mb-0">
+                                <input type="checkbox" id="agama-aktif" name="aktif" value="1" class="custom-control-input">
+                                <label class="custom-control-label" for="agama-aktif"></label>
+                            </div>
+                            <div>
+                                <div class="toggle-label">Aktif</div>
+                                <div class="toggle-sub">Data akan tersedia sebagai pilihan</div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

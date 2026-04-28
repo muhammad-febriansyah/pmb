@@ -5,7 +5,7 @@
     </a>
     <div class="dropdown-menu dropdown-menu-right dropdown-menu-icon-list">
         @can('role.update')
-            <a class="dropdown-item btn-edit-role" href="javascript:;" data-id="{{ $row->id }}">
+            <a class="dropdown-item" href="{{ route('admin.role.edit', $row) }}">
                 <i class="dw dw-edit2"></i> Edit
             </a>
         @endcan

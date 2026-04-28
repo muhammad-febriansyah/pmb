@@ -10,7 +10,7 @@
     <div class="row">
         <div class="col-md-8 col-lg-6">
             <div class="card-box pd-20 mb-30">
-                <h5 class="h4 text-blue mb-20">Filter Laporan</h5>
+                <h5 class="h4 mb-20">Filter Laporan</h5>
                 <form action="{{ route('admin.laporan.export-excel') }}" method="GET">
                     <div class="form-group">
                         <label>Tahun Ajaran</label>
@@ -49,8 +49,8 @@
                         </select>
                     </div>
                     <div class="mt-30">
-                        <button type="submit" class="btn btn-success btn-lg btn-block">
-                            <i class="fa fa-file-excel-o"></i> Ekspor ke Excel (.xlsx)
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <i class="dw dw-file-3"></i> Ekspor ke Excel (.xlsx)
                         </button>
                     </div>
                 </form>

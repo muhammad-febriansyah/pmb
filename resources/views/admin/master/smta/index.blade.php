@@ -42,34 +42,49 @@
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
-                        <div class="form-group">
-                            <label>Nama Sekolah <span class="text-danger">*</span></label>
-                            <input type="text" name="nama" class="form-control" maxlength="100" required>
+                        <p class="text-muted small mb-3">Data sekolah menengah asal calon mahasiswa</p>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Nama Sekolah</div>
+                            <div class="form-group">
+                                <label>Nama Sekolah <span class="text-danger">*</span></label>
+                                <input type="text" name="nama" class="form-control" maxlength="100" required>
+                                <div class="field-hint">Nama lengkap sekolah tanpa singkatan</div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Propinsi</label>
-                            <select id="sel-propinsi" class="form-control select2-modal" style="width: 100%;">
-                                <option value="">Pilih Propinsi</option>
-                                @foreach($propinsiList as $p)
-                                    <option value="{{ $p->id }}">{{ $p->nama }}</option>
-                                @endforeach
-                            </select>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Lokasi Sekolah</div>
+                            <div class="form-group">
+                                <label>Propinsi</label>
+                                <select id="sel-propinsi" class="form-control select2-modal" style="width: 100%;">
+                                    <option value="">Pilih Propinsi</option>
+                                    @foreach($propinsiList as $p)
+                                        <option value="{{ $p->id }}">{{ $p->nama }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="field-hint">Pilih propinsi terlebih dahulu</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Kabupaten/Kota</label>
+                                <select id="sel-kabkota" class="form-control select2-modal" style="width: 100%;" disabled>
+                                    <option value="">Pilih Propinsi Dulu</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Kecamatan (Wilayah) <span class="text-danger">*</span></label>
+                                <select name="wilayah_id" class="form-control select2-modal" style="width: 100%;" required disabled>
+                                    <option value="">Pilih Kab/Kota Dulu</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Kabupaten/Kota</label>
-                            <select id="sel-kabkota" class="form-control select2-modal" style="width: 100%;" disabled>
-                                <option value="">Pilih Propinsi Dulu</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Kecamatan (Wilayah) <span class="text-danger">*</span></label>
-                            <select name="wilayah_id" class="form-control select2-modal" style="width: 100%;" required disabled>
-                                <option value="">Pilih Kab/Kota Dulu</option>
-                            </select>
-                        </div>
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" id="smta-aktif" name="aktif" value="1" class="custom-control-input">
-                            <label class="custom-control-label" for="smta-aktif">Aktif</label>
+                        <div class="modal-toggle-row mt-3">
+                            <div class="custom-control custom-switch mb-0">
+                                <input type="checkbox" id="smta-aktif" name="aktif" value="1" class="custom-control-input">
+                                <label class="custom-control-label" for="smta-aktif"></label>
+                            </div>
+                            <div>
+                                <div class="toggle-label">Aktif</div>
+                                <div class="toggle-sub">Sekolah tersedia sebagai pilihan pendaftaran</div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

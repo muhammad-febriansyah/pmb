@@ -30,12 +30,14 @@
                 <form id="form-darah">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-darah-title">Tambah Golongan Darah</h5>
+                        <div class="modal-subtitle">Data golongan darah mahasiswa</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-group">
                             <label>Golongan Darah <span class="text-danger">*</span></label>
                             <input type="text" name="golongan" class="form-control" maxlength="10" required>
+                            <small class="field-hint">Contoh: A, B, AB, O, A+, B-</small>
                         </div>
                     </div>
                     <div class="modal-footer">

@@ -120,6 +120,14 @@ class AuthController extends Controller
         return redirect()->route('camaba.login');
     }
 
+    public function impersonateExit(Request $request)
+    {
+        Auth::guard('mahasiswa')->logout();
+        session()->forget(['impersonating', 'impersonating_admin_id']);
+
+        return redirect()->route('admin.mahasiswa.index');
+    }
+
     private function passwordMatches(Mahasiswa $mhs, string $plain): bool
     {
         // Cek MD5 legacy DULU sebelum Hash::check, karena Hash::check bisa throw

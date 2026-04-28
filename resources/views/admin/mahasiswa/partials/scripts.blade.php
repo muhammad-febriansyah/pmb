@@ -14,6 +14,33 @@
         }).fail(handleAjaxError);
     });
 
+    // Handle Konfirmasi Akun (aktivasi pembayaran formulir)
+    $(document).on('click', '.btn-konfirmasi-akun', function () {
+        const id   = $(this).data('id');
+        const nama = $(this).data('nama');
+        swalConfirm({ text: 'Aktifkan akun "' + nama + '"? Ini menandakan pembayaran formulir telah diterima.' }).then(r => {
+            if (!r.isConfirmed) return;
+            $.ajax({
+                url: '{{ url('admin/mahasiswa') }}/' + id + '/konfirmasi-akun',
+                method: 'POST',
+                success: res => { swalToast('success', res.message); $('.data-table').DataTable().ajax.reload(null, false); },
+                error: handleAjaxError,
+            });
+        });
+    });
+
+    // Handle Impersonate
+    $(document).on('click', '.btn-impersonate-mhs', function () {
+        const id   = $(this).data('id');
+        const nama = $(this).data('nama');
+        swalConfirm({ text: 'Buka portal camaba sebagai "' + nama + '"?\nAnda akan masuk ke mode pratinjau dan bisa kembali kapan saja.', icon: 'info' }).then(r => {
+            if (!r.isConfirmed) return;
+            const form = $('<form method="POST" action="{{ url('admin/mahasiswa') }}/' + id + '/impersonate" style="display:none;"><input type="hidden" name="_token" value="{{ csrf_token() }}"></form>');
+            $('body').append(form);
+            form.submit();
+        });
+    });
+
     // Handle Block
     $(document).on('click', '.btn-block-mhs', function () {
         const id = $(this).data('id');
@@ -98,7 +125,7 @@
 
         const pilihan = (d.pilihan_prodi || []).map(p => `
             <li class="d-flex align-items-center mb-10">
-                <span class="badge badge-primary badge-pill mr-3">${p.urutan}</span>
+                <span class="badge badge-secondary badge-pill mr-3">${p.urutan}</span>
                 <span class="font-15">${p.program_studi?.nama || '-'}</span>
             </li>`
         ).join('');
@@ -166,7 +193,7 @@
                                 ${dl('Verifikasi Berkas', check(seleksi.verifikasi_berkas))}
                                 ${dl('Konfirmasi Daftar Ulang', check(seleksi.daftar_ulang))}
                             </div>
-                            <h6 class="h5 mb-20 text-blue border-bottom pb-2">Program Studi Pilihan</h6>
+                            <h6 class="h5 mb-20 border-bottom pb-2">Program Studi Pilihan</h6>
                             <ul class="pl-0">${pilihan || '<li class="text-muted italic">Tidak ada data pilihan prodi</li>'}</ul>
                         </div>
                     </div>

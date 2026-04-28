@@ -13,22 +13,30 @@ class SettingController extends Controller
     public function index()
     {
         $settings = Setting::getAllGrouped();
+
         return view('admin.setting.index', compact('settings'));
     }
 
     public function update(Request $request): JsonResponse
     {
-        $data = $request->except(['_token']);
-        
-        DB::transaction(function () use ($data) {
-            foreach ($data as $option => $value) {
-                Setting::where('options', $option)->update(['value' => $value]);
-            }
+        DB::transaction(function () use ($request) {
+            Setting::all()->each(function (Setting $setting) use ($request) {
+                $key = $setting->options;
+
+                if ($request->hasFile($key)) {
+                    $path = $request->file($key)->store('settings', 'public');
+                    $setting->value = basename($path);
+                    $setting->save();
+                } elseif ($request->exists($key)) {
+                    $setting->value = $request->input($key) ?? '';
+                    $setting->save();
+                }
+            });
         });
 
         return response()->json([
             'ok' => true,
-            'message' => 'Pengaturan aplikasi berhasil diperbarui.'
+            'message' => 'Pengaturan aplikasi berhasil diperbarui.',
         ]);
     }
 }

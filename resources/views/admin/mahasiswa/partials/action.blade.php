@@ -28,9 +28,20 @@
             </a>
         @endcan
         @can('mahasiswa.update')
+            @if (!$row->tgl_konfirmasi_akun)
+                <a class="dropdown-item btn-konfirmasi-akun text-success" href="javascript:;"
+                   data-id="{{ $row->id }}" data-nama="{{ $row->nama_lengkap }}">
+                    <i class="dw dw-check"></i> Aktifkan Akun
+                </a>
+            @endif
             <a class="dropdown-item btn-block-mhs" href="javascript:;" data-id="{{ $row->id }}">
                 <i class="dw dw-{{ $row->block ? 'unlock' : 'lock' }}"></i>
-                {{ $row->block ? 'Aktifkan' : 'Blokir' }}
+                {{ $row->block ? 'Pulihkan' : 'Blokir' }}
+            </a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item btn-impersonate-mhs text-info" href="javascript:;"
+               data-id="{{ $row->id }}" data-nama="{{ $row->nama_lengkap }}">
+                <i class="dw dw-eye"></i> Lihat Portal
             </a>
         @endcan
     </div>

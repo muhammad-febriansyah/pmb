@@ -2,11 +2,38 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>@yield('title', 'Portal Camaba') — {{ $pmb->web_name ?? config('app.name') }}</title>
+    @php
+        $siteName  = $pmb->web_name ?? config('app.name');
+        $pageTitle = $__env->yieldContent('title') ?: 'Portal Camaba';
+        $seoTitle  = $pageTitle . ' — ' . $siteName;
+        $seoDesc   = $pmb->web_meta ?? '';
+        $seoKeys   = $pmb->web_keyword ?? '';
+        $seoLogo   = !empty($pmb->logo)    ? asset('storage/settings/' . $pmb->logo)    : asset('vendors/images/favicon-32x32.png');
+        $seoFav    = !empty($pmb->favicon) ? asset('storage/settings/' . $pmb->favicon) : asset('vendors/images/favicon-32x32.png');
+        $seoUrl    = url()->current();
+    @endphp
+    <title>{{ $seoTitle }}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if ($seoDesc)<meta name="description" content="{{ $seoDesc }}">@endif
+    @if ($seoKeys)<meta name="keywords" content="{{ $seoKeys }}">@endif
 
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('vendors/images/favicon-32x32.png') }}">
+    {{-- Open Graph --}}
+    <meta property="og:type"        content="website">
+    <meta property="og:url"         content="{{ $seoUrl }}">
+    <meta property="og:title"       content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:image"       content="{{ $seoLogo }}">
+    <meta property="og:site_name"   content="{{ $siteName }}">
+
+    {{-- Twitter Card --}}
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image"       content="{{ $seoLogo }}">
+
+    <link rel="icon" type="image/png" href="{{ $seoFav }}">
+    <link rel="apple-touch-icon"      href="{{ $seoLogo }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,21 +127,13 @@
             display: flex; align-items: center; gap: 12px;
             margin-bottom: 12px;
         }
-        .ab-mark {
-            width: 44px; height: 44px;
-            background: rgba(255,255,255,0.15);
-            border: 1px solid rgba(255,255,255,0.25);
-            color: #fff;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 22px;
-            border-radius: 12px;
-            backdrop-filter: blur(8px);
+        .ab-logo {
+            max-height: 44px; max-width: 180px;
+            object-fit: contain;
         }
-        .ab-brand-text strong { display: block; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
-        .ab-brand-text small {
-            font-size: 11px; font-weight: 500;
-            opacity: 0.7;
-            letter-spacing: 0.06em; text-transform: uppercase;
+        .ab-logo-fallback {
+            color: #fff; font-weight: 700; font-size: 18px;
+            letter-spacing: -0.01em;
         }
 
         .ab-tagline {
@@ -466,11 +485,11 @@
     <aside class="auth-brand">
         <div class="ab-top">
             <a href="{{ url('/') }}" class="ab-brand">
-                <div class="ab-mark">A</div>
-                <div class="ab-brand-text">
-                    <strong>{{ $pmb->web_name ?? 'STIE AMKOP' }}</strong>
-                    <small>PMB · Makassar</small>
-                </div>
+                @if (!empty($pmb->logo))
+                    <img src="{{ asset('storage/settings/' . $pmb->logo) }}" alt="{{ $pmb->web_name ?? 'PMB' }}" class="ab-logo">
+                @else
+                    <span class="ab-logo-fallback">{{ $pmb->web_name ?? 'PMB' }}</span>
+                @endif
             </a>
         </div>
 

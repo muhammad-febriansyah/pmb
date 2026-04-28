@@ -2,6 +2,14 @@
 
 @section('title', 'Informasi')
 
+@push('styles')
+<link rel="stylesheet" href="https://cdn.quilljs.com/1.3.7/quill.snow.css">
+<style>
+    #content-informasi { background: #fff; }
+    #content-informasi .ql-editor { min-height: 280px; font-size: 14px; }
+</style>
+@endpush
+
 @section('content')
     <div class="title pb-20 d-flex justify-content-between align-items-center">
         <h2 class="h3 mb-0">Informasi</h2>
@@ -34,21 +42,26 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 <script>
 $(function () {
-    let editor = null;
+    let quill = null;
 
-    function initEditor () {
-        if (editor) return Promise.resolve(editor);
-        return tinymce.init({
-            selector: '#content-informasi',
-            height: 360,
-            menubar: false,
-            plugins: 'lists link image table code',
-            toolbar: 'undo redo | bold italic underline | bullist numlist | link image | code',
-            license_key: 'gpl',
-        }).then(editors => { editor = editors[0]; return editor; });
+    function getQuill () {
+        if (!quill) {
+            quill = new Quill('#content-informasi', {
+                theme: 'snow',
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic', 'underline'],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        ['link', 'image'],
+                        ['clean'],
+                    ],
+                },
+            });
+        }
+        return quill;
     }
 
     makeDataTable('#dt-informasi', {
@@ -68,14 +81,14 @@ $(function () {
     });
 
     const $modal = $('#modal-informasi');
-    const $form = $('#form-informasi');
+    const $form  = $('#form-informasi');
 
     $('#btn-add-informasi').on('click', function () {
         $form[0].reset(); $form.removeAttr('data-id');
         $form.find('[name="aktif"]').prop('checked', true);
         $('#modal-informasi-title').text('Tambah Informasi');
-        initEditor().then(ed => ed.setContent(''));
         $modal.modal('show');
+        setTimeout(() => { getQuill().root.innerHTML = ''; }, 150);
     });
 
     $(document).on('click', '.btn-edit-informasi', function () {
@@ -90,8 +103,8 @@ $(function () {
             $form.find('[name="publish_date"]').val(d.publish_date ? d.publish_date.replace(' ', 'T').slice(0, 16) : '');
             $form.find('[name="aktif"]').prop('checked', !!d.aktif);
             $('#modal-informasi-title').text('Edit Informasi');
-            initEditor().then(ed => ed.setContent(d.content || ''));
             $modal.modal('show');
+            setTimeout(() => { getQuill().root.innerHTML = d.content || ''; }, 150);
         }).fail(handleAjaxError);
     });
 
@@ -107,8 +120,8 @@ $(function () {
 
     $form.on('submit', function (e) {
         e.preventDefault();
-        if (editor) editor.save();
-        const id = $form.attr('data-id');
+        $('#content-hidden-informasi').val(getQuill().root.innerHTML);
+        const id  = $form.attr('data-id');
         const url = id ? '{{ url('admin/informasi') }}/' + id : '{{ route('admin.informasi.store') }}';
         const method = id ? 'PUT' : 'POST';
         $.ajax({ url, method, data: $form.serialize(),

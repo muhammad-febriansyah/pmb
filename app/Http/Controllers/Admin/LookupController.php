@@ -80,7 +80,7 @@ class LookupController extends Controller
             ->get()
             ->map(fn (Wilayah $w) => [
                 'id' => $w->id,
-                'text' => $w->nama.' '.['', '🌐', '🏛️', '🏙️', '🏘️'][$w->level] ?? '',
+                'text' => $w->nama.' '.['', '[Nasional]', '[Provinsi]', '[Kota]', '[Kecamatan]'][$w->level] ?? '',
             ]);
 
         return response()->json(['results' => $items]);

@@ -8,11 +8,12 @@
 <div class="left-side-bar">
     <div class="brand-logo">
         <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center text-decoration-none">
-            <strong>PMB Admin</strong>
+            @if (!empty($pmb->logo))
+                <img src="{{ asset('storage/settings/' . $pmb->logo) }}" alt="{{ $pmb->web_name ?? 'PMB' }}" class="sidebar-logo">
+            @else
+                <span style="color:#fff; font-weight:700; font-size:17px; letter-spacing:-0.01em;">{{ $pmb->web_name ?? 'PMB Admin' }}</span>
+            @endif
         </a>
-        <div style="font-size:11px; font-weight:500; color:rgba(255,255,255,0.55); letter-spacing:0.06em; text-transform:uppercase; margin-top:6px; margin-left:44px;">
-            Panel Panitia
-        </div>
         <div class="close-sidebar" data-toggle="left-sidebar-close" style="color:#fff;">
             <i class="ion-close-round"></i>
         </div>

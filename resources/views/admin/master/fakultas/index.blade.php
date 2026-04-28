@@ -33,20 +33,28 @@
                 <form id="form-fakultas">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-fakultas-title">Tambah Fakultas</h5>
+                        <div class="modal-subtitle">Pengelompokan program studi dalam satu rumpun ilmu</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-group">
                             <label>Kode</label>
                             <input type="text" name="kode" class="form-control" maxlength="5">
+                            <div class="field-hint">Kode pendek fakultas, maks 5 karakter</div>
                         </div>
                         <div class="form-group">
                             <label>Nama <span class="text-danger">*</span></label>
                             <input type="text" name="nama" class="form-control" required>
                         </div>
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" id="fakultas-aktif" name="aktif" value="1" class="custom-control-input">
-                            <label class="custom-control-label" for="fakultas-aktif">Aktif</label>
+                        <div class="modal-toggle-row mt-3">
+                            <div class="custom-control custom-switch mb-0">
+                                <input type="checkbox" id="fakultas-aktif" name="aktif" value="1" class="custom-control-input">
+                                <label class="custom-control-label" for="fakultas-aktif"></label>
+                            </div>
+                            <div>
+                                <div class="toggle-label">Aktif</div>
+                                <div class="toggle-sub">Data akan tersedia sebagai pilihan</div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

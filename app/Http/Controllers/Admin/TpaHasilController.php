@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\TpaAttempt;
 use App\Models\TpaSoal;
 use App\Services\TpaService;
-use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\Facades\DataTables;
 
 class TpaHasilController extends Controller
@@ -39,14 +38,14 @@ class TpaHasilController extends Controller
                 : '<span class="badge badge-warning">Berjalan</span>')
             ->editColumn('tgl_mulai', fn (TpaAttempt $r) => $r->tgl_mulai?->format('d M Y H:i'))
             ->editColumn('tgl_selesai', fn (TpaAttempt $r) => $r->tgl_selesai?->format('d M Y H:i'))
-            ->addColumn('action', fn (TpaAttempt $r) => '<a class="btn btn-sm btn-info btn-detail-attempt" href="javascript:;" data-id="'.$r->id.'"><i class="dw dw-eye"></i> Detail</a>')
+            ->addColumn('action', fn (TpaAttempt $r) => '<a class="btn btn-sm btn-info" href="'.route('admin.tpa-hasil.show', $r).'" target="_blank"><i class="dw dw-eye"></i> Detail</a>')
             ->rawColumns(['action', 'status_label'])
             ->toJson();
     }
 
-    public function show(TpaAttempt $attempt): JsonResponse
+    public function show(TpaAttempt $attempt)
     {
-        $attempt->load('mahasiswa:id,no_peserta,nama_lengkap,email');
+        $attempt->load('mahasiswa:id,no_peserta,nama_lengkap,email,jenjang_studi_id,jalur_pendaftaran_id');
 
         $soalMap = TpaSoal::query()
             ->whereIn('id', $attempt->soal_ids)
@@ -71,12 +70,12 @@ class TpaHasilController extends Controller
             ];
         }
 
-        return response()->json([
-            'ok' => true,
-            'data' => [
-                'attempt' => $attempt,
-                'soal_detail' => $detail,
-            ],
-        ]);
+        $stats = [
+            'benar' => collect($detail)->where('benar', true)->count(),
+            'salah' => collect($detail)->filter(fn ($d) => $d['jawaban_camaba'] && ! $d['benar'])->count(),
+            'kosong' => collect($detail)->filter(fn ($d) => ! $d['jawaban_camaba'])->count(),
+        ];
+
+        return view('admin.tpa.hasil.show', compact('attempt', 'detail', 'stats'));
     }
 }

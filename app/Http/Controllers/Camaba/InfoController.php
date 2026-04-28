@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Camaba;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\Wawancara;
 use Illuminate\Http\Request;
 
@@ -13,10 +14,13 @@ class InfoController extends Controller
         $mhs = $request->user('mahasiswa');
         $mhs->loadMissing(['keuangan', 'jenjangStudi:id,nama,singkatan', 'jalurPendaftaran:id,nama']);
 
+        $settings = Setting::cached();
+
         return view('camaba.info.pembayaran', [
             'mhs' => $mhs,
             'keuangan' => $mhs->keuangan,
             'aktif' => $mhs->tgl_konfirmasi_akun !== null,
+            'settings' => $settings,
         ]);
     }
 

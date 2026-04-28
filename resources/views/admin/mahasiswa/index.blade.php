@@ -25,6 +25,7 @@
                     <th>Jalur</th>
                     <th>Pilihan Prodi</th>
                     <th>Tahun</th>
+                    <th>Akun</th>
                     <th>Status Seleksi</th>
                     <th>Tgl Daftar</th>
                     <th class="text-right">Aksi</th>
@@ -52,11 +53,12 @@ $(function () {
             { data: 'jalur_label', name: 'jalurPendaftaran.nama' },
             { data: 'prodi_pilihan', name: 'prodi_pilihan', orderable: false, searchable: false },
             { data: 'tahun_ajaran', name: 'tahun_ajaran', width: '80px' },
+            { data: 'konfirmasi_label', name: 'tgl_konfirmasi_akun', orderable: false, width: '100px' },
             { data: 'status_label', name: 'seleksi.status_seleksi', orderable: false, width: '130px' },
             { data: 'tgl_daftar', name: 'tgl_daftar', width: '110px' },
             { data: 'action', name: 'action', orderable: false, searchable: false, width: '90px', className: 'text-right' },
         ],
-        order: [[10, 'desc']],
+        order: [[11, 'desc']],
     });
 });
 </script>

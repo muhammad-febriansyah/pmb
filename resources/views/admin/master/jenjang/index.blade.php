@@ -34,6 +34,7 @@
                 <form id="form-jenjang">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-jenjang-title">Tambah Jenjang</h5>
+                        <div class="modal-subtitle">Level pendidikan perguruan tinggi (D3, S1, S2, dll)</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
@@ -41,19 +42,27 @@
                             <div class="col-md-6 form-group">
                                 <label>Kode</label>
                                 <input type="text" name="kode" class="form-control" maxlength="5">
+                                <div class="field-hint">Kode internal sistem</div>
                             </div>
                             <div class="col-md-6 form-group">
                                 <label>Singkatan</label>
                                 <input type="text" name="singkatan" class="form-control" maxlength="5" placeholder="S1, S2, S3">
+                                <div class="field-hint">Contoh: S1, S2, D3, S3</div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>Nama <span class="text-danger">*</span></label>
                             <input type="text" name="nama" class="form-control" required>
                         </div>
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" id="jenjang-aktif" name="aktif" value="1" class="custom-control-input">
-                            <label class="custom-control-label" for="jenjang-aktif">Aktif</label>
+                        <div class="modal-toggle-row mt-3">
+                            <div class="custom-control custom-switch mb-0">
+                                <input type="checkbox" id="jenjang-aktif" name="aktif" value="1" class="custom-control-input">
+                                <label class="custom-control-label" for="jenjang-aktif"></label>
+                            </div>
+                            <div>
+                                <div class="toggle-label">Aktif</div>
+                                <div class="toggle-sub">Data akan tersedia sebagai pilihan</div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

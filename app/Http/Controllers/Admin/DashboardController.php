@@ -15,6 +15,12 @@ class DashboardController extends Controller
             'ringkasan' => $this->statistik->ringkasan(),
             'trendPendaftaran' => $this->statistik->trendPendaftaran(),
             'perJalur' => $this->statistik->perJalur(),
+            'perProdi' => $this->statistik->perProdi(),
+            'funnelSeleksi' => $this->statistik->funnelSeleksi(),
+            'distribusiGender' => $this->statistik->distribusiGender(),
+            'statistikTpa' => $this->statistik->statistikTpa(),
+            'pendaftarTerbaru' => $this->statistik->pendaftarTerbaru(),
+            'wawancaraTerbaru' => $this->statistik->wawancaraTerbaru(),
         ]);
     }
 }

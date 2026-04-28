@@ -31,12 +31,14 @@
                 <form id="form-jenis-tinggal">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-jenis-tinggal-title">Tambah Jenis Tinggal</h5>
+                        <div class="modal-subtitle">Data jenis tempat tinggal mahasiswa</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-group">
                             <label>Kode Dikti</label>
                             <input type="text" name="dikti_code" class="form-control" maxlength="10">
+                            <small class="field-hint">Kode sesuai standar Dikti (opsional)</small>
                         </div>
                         <div class="form-group">
                             <label>Nama <span class="text-danger">*</span></label>

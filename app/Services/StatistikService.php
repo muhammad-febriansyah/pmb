@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\Mahasiswa;
+use App\Models\TpaAttempt;
 use App\Models\User;
+use App\Models\Wawancara;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class StatistikService
@@ -39,6 +42,7 @@ class StatistikService
 
     /**
      * Breakdown by jalur pendaftaran.
+     *
      * @return array<int, array{label: string, jumlah: int}>
      */
     public function perJalur(?int $tahunAjaran = null): array
@@ -56,6 +60,7 @@ class StatistikService
 
     /**
      * Breakdown by program studi (pilihan pertama).
+     *
      * @return array<int, array{label: string, jumlah: int}>
      */
     public function perProdi(?int $tahunAjaran = null): array
@@ -75,6 +80,7 @@ class StatistikService
 
     /**
      * Breakdown by status seleksi.
+     *
      * @return array<int, array{label: string, jumlah: int}>
      */
     public function perStatusSeleksi(?int $tahunAjaran = null): array
@@ -92,6 +98,7 @@ class StatistikService
 
     /**
      * Breakdown by jenjang.
+     *
      * @return array<int, array{label: string, jumlah: int}>
      */
     public function perJenjang(?int $tahunAjaran = null): array
@@ -109,6 +116,7 @@ class StatistikService
 
     /**
      * Trend pendaftaran per bulan (12 bulan terakhir).
+     *
      * @return array<int, array{label: string, jumlah: int}>
      */
     public function trendPendaftaran(?int $tahunAjaran = null): array
@@ -137,6 +145,7 @@ class StatistikService
 
     /**
      * Daftar tahun ajaran yang ada di data, untuk dropdown filter.
+     *
      * @return array<int, int>
      */
     public function tahunAjaranList(): array
@@ -148,5 +157,100 @@ class StatistikService
             ->pluck('tahun_ajaran')
             ->map(fn ($v) => (int) $v)
             ->all();
+    }
+
+    /**
+     * Funnel seleksi: jumlah pendaftar di setiap tahap.
+     *
+     * @return array<int, array{label: string, jumlah: int, icon: string}>
+     */
+    public function funnelSeleksi(?int $tahunAjaran = null): array
+    {
+        $base = DB::table('mahasiswa_seleksi')
+            ->join('mahasiswa', 'mahasiswa.id', '=', 'mahasiswa_seleksi.mahasiswa_id')
+            ->when($tahunAjaran, fn ($q) => $q->where('mahasiswa.tahun_ajaran', $tahunAjaran));
+
+        $total = Mahasiswa::query()
+            ->when($tahunAjaran, fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
+            ->count();
+
+        return [
+            ['label' => 'Mendaftar',        'jumlah' => $total,                                                                          'icon' => 'dw-user-1'],
+            ['label' => 'Isi Formulir',     'jumlah' => (clone $base)->where('mahasiswa_seleksi.isi_formulir', true)->count(),           'icon' => 'dw-pen'],
+            ['label' => 'Tes TPA',          'jumlah' => (clone $base)->where('mahasiswa_seleksi.tes_tpa', true)->count(),                'icon' => 'dw-edit'],
+            ['label' => 'Wawancara',        'jumlah' => (clone $base)->where('mahasiswa_seleksi.jadwal_wawancara', true)->count(),       'icon' => 'dw-chat'],
+            ['label' => 'Lulus Seleksi',    'jumlah' => (clone $base)->whereRaw('LOWER(mahasiswa_seleksi.status_seleksi) = ?', ['lulus'])->count(), 'icon' => 'dw-checked'],
+            ['label' => 'Verifikasi Berkas', 'jumlah' => (clone $base)->where('mahasiswa_seleksi.verifikasi_berkas', true)->count(),      'icon' => 'dw-file'],
+            ['label' => 'Daftar Ulang',     'jumlah' => (clone $base)->where('mahasiswa_seleksi.daftar_ulang', true)->count(),           'icon' => 'dw-crown'],
+        ];
+    }
+
+    /**
+     * Distribusi gender pendaftar.
+     *
+     * @return array{L: int, P: int}
+     */
+    public function distribusiGender(?int $tahunAjaran = null): array
+    {
+        $rows = Mahasiswa::query()
+            ->selectRaw('jenkel, COUNT(*) as jumlah')
+            ->when($tahunAjaran, fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
+            ->groupBy('jenkel')
+            ->pluck('jumlah', 'jenkel');
+
+        return [
+            'L' => (int) ($rows['L'] ?? 0),
+            'P' => (int) ($rows['P'] ?? 0),
+        ];
+    }
+
+    /**
+     * Statistik nilai TPA.
+     *
+     * @return array{rata_rata: float, tertinggi: float, terendah: float, total: int, lulus: int}
+     */
+    public function statistikTpa(?int $tahunAjaran = null): array
+    {
+        $q = TpaAttempt::query()
+            ->where('selesai', true)
+            ->when($tahunAjaran, fn ($q) => $q->where('tahun_ajaran', $tahunAjaran));
+
+        $nilaiMinimal = DB::table('tpa_settings')->where('aktif', true)->value('nilai_minimal') ?? 0;
+
+        return [
+            'rata_rata' => round((float) ($q->avg('nilai') ?? 0), 1),
+            'tertinggi' => (float) ($q->max('nilai') ?? 0),
+            'terendah' => (float) ($q->min('nilai') ?? 0),
+            'total' => $q->count(),
+            'lulus' => $q->where('nilai', '>=', $nilaiMinimal)->count(),
+        ];
+    }
+
+    /**
+     * 5 pendaftar terbaru.
+     */
+    public function pendaftarTerbaru(int $limit = 5): Collection
+    {
+        return Mahasiswa::query()
+            ->select(['mahasiswa.id', 'mahasiswa.no_peserta', 'mahasiswa.nama_lengkap', 'mahasiswa.email', 'mahasiswa.tgl_daftar', 'mahasiswa.jenkel'])
+            ->addSelect(['jalur_pendaftarans.nama as jalur', 'jenjang_studis.singkatan as jenjang'])
+            ->leftJoin('jalur_pendaftarans', 'jalur_pendaftarans.id', '=', 'mahasiswa.jalur_pendaftaran_id')
+            ->leftJoin('jenjang_studis', 'jenjang_studis.id', '=', 'mahasiswa.jenjang_studi_id')
+            ->orderByDesc('mahasiswa.created_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * 5 wawancara terbaru.
+     */
+    public function wawancaraTerbaru(int $limit = 5): Collection
+    {
+        return Wawancara::query()
+            ->select(['wawancaras.*', 'mahasiswa.nama_lengkap', 'mahasiswa.no_peserta'])
+            ->join('mahasiswa', 'mahasiswa.id', '=', 'wawancaras.mahasiswa_id')
+            ->orderByDesc('wawancaras.jadwal_tanggal')
+            ->limit($limit)
+            ->get();
     }
 }

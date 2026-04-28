@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Inject $pmb (settings) ke semua view camaba.* — dipakai di info pages
         // (alamat sekretariat, kontak panitia, jam layanan, info bayar, dll).
-        View::composer(['camaba.*', 'layouts.camaba'], function ($view) {
+        View::composer(['camaba.*', 'layouts.camaba', 'layouts.auth-camaba'], function ($view) {
             $view->with('pmb', (object) Setting::cached());
         });
     }

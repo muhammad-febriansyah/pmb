@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DaftarUlangController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HasilSeleksiController;
+use App\Http\Controllers\Admin\InformasiController;
 use App\Http\Controllers\Admin\KartuPesertaController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LookupController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\Master\SmtaController;
 use App\Http\Controllers\Admin\Master\StatusNikahController;
 use App\Http\Controllers\Admin\Master\WargaNegaraController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\RegistrasiController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
@@ -56,7 +58,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:role.view')->group(function () {
             Route::get('role/datatable', [RoleController::class, 'datatable'])->name('role.datatable');
-            Route::resource('role', RoleController::class)->except(['create', 'edit']);
+            Route::resource('role', RoleController::class)->except(['show']);
         });
 
         Route::middleware('permission:user.view')->group(function () {
@@ -136,6 +138,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:mahasiswa.view')->group(function () {
             Route::get('mahasiswa/datatable', [MahasiswaController::class, 'datatable'])->name('mahasiswa.datatable');
             Route::post('mahasiswa/{mahasiswa}/toggle-block', [MahasiswaController::class, 'toggleBlock'])->name('mahasiswa.toggle-block');
+            Route::post('mahasiswa/{mahasiswa}/konfirmasi-akun', [MahasiswaController::class, 'konfirmasiAkun'])->name('mahasiswa.konfirmasi-akun');
+            Route::post('mahasiswa/{mahasiswa}/impersonate', [MahasiswaController::class, 'impersonate'])->name('mahasiswa.impersonate');
             Route::post('mahasiswa/{mahasiswa}/verifikasi-berkas', [MahasiswaController::class, 'verifikasiBerkas'])->name('mahasiswa.verifikasi-berkas');
             Route::post('mahasiswa/{mahasiswa}/input-seleksi', [MahasiswaController::class, 'inputSeleksi'])->name('mahasiswa.input-seleksi');
             Route::get('mahasiswa/{mahasiswa}/kartu', [KartuPesertaController::class, 'show'])->name('mahasiswa.kartu');
@@ -211,7 +215,15 @@ Route::middleware('auth')->group(function () {
             Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
             Route::get('laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
         });
-        Route::get('pengumuman', fn () => view('admin.coming-soon'))->name('pengumuman.index');
+        Route::middleware('permission:pengumuman.view')->group(function () {
+            Route::get('pengumuman/datatable', [PengumumanController::class, 'datatable'])->name('pengumuman.datatable');
+            Route::resource('pengumuman', PengumumanController::class)->except(['create', 'edit']);
+        });
+
+        Route::middleware('permission:informasi.view')->group(function () {
+            Route::get('informasi/datatable', [InformasiController::class, 'datatable'])->name('informasi.datatable');
+            Route::resource('informasi', InformasiController::class)->except(['create', 'edit']);
+        });
         Route::middleware('permission:setting.view')->group(function () {
             Route::get('setting', [SettingController::class, 'index'])->name('setting.index');
             Route::post('setting', [SettingController::class, 'update'])->name('setting.update');
@@ -231,6 +243,8 @@ Route::prefix('camaba')->name('camaba.')->group(function () {
         Route::get('register', [CamabaAuthController::class, 'showRegister'])->name('register');
         Route::post('register', [CamabaAuthController::class, 'register'])->name('register.attempt');
     });
+
+    Route::post('impersonate/exit', [CamabaAuthController::class, 'impersonateExit'])->name('impersonate.exit');
 
     Route::middleware('auth:mahasiswa')->group(function () {
         Route::post('logout', [CamabaAuthController::class, 'logout'])->name('logout');

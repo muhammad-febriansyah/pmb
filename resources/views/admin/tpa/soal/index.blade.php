@@ -74,8 +74,8 @@
             transition: border-color .2s, box-shadow .2s;
         }
         .editor-card:focus-within {
-            border-color: #80bdff;
-            box-shadow: 0 0 0 3px rgba(0,123,255,.1);
+            border-color: #86efac;
+            box-shadow: 0 0 0 3px rgba(13,124,63,.08);
         }
 
         /* ── Option cards ── */
@@ -242,7 +242,7 @@
                                 <div class="opsi-card {{ $j === 'E' ? 'opsi-e' : '' }}" data-opsi="{{ $j }}">
                                     <div class="opsi-card-header">
                                         <span class="opsi-badge">{{ $j }}</span>
-                                        <span class="opsi-correct-label">✓ Jawaban Benar</span>
+                                        <span class="opsi-correct-label"><i class="dw dw-check"></i> Jawaban Benar</span>
                                     </div>
                                     <div id="ed-opsi-{{ strtolower($j) }}" class="ql-sm"></div>
                                     <input type="hidden" name="opsi_{{ strtolower($j) }}" id="hd-opsi-{{ strtolower($j) }}">

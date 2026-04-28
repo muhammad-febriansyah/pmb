@@ -30,6 +30,7 @@
                 <form id="form-warga-negara">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-warga-negara-title">Tambah Warga Negara</h5>
+                        <div class="modal-subtitle">Data kewarganegaraan mahasiswa</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">

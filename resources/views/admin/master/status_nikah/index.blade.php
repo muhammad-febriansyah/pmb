@@ -30,6 +30,7 @@
                 <form id="form-status-nikah">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modal-status-nikah-title">Tambah Status Nikah</h5>
+                        <div class="modal-subtitle">Status pernikahan mahasiswa</div>
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">

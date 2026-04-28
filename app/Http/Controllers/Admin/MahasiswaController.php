@@ -19,7 +19,9 @@ use App\Models\Master\WargaNegara;
 use App\Models\ProgramStudi;
 use App\Services\MahasiswaService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
 class MahasiswaController extends Controller
@@ -77,9 +79,12 @@ class MahasiswaController extends Controller
                 ->map(fn ($p) => $p->programStudi?->singkatan ?? $p->programStudi?->nama)
                 ->filter()->implode(', ') ?: '-')
             ->addColumn('status_label', fn (Mahasiswa $m) => $this->statusBadge($m))
+            ->addColumn('konfirmasi_label', fn (Mahasiswa $m) => $m->tgl_konfirmasi_akun
+                ? '<span class="badge badge-success"><i class="dw dw-check"></i> Aktif</span>'
+                : '<span class="badge badge-warning">Belum Aktif</span>')
             ->addColumn('action', fn (Mahasiswa $m) => view('admin.mahasiswa.partials.action', ['row' => $m])->render())
             ->editColumn('tgl_daftar', fn (Mahasiswa $m) => $m->tgl_daftar?->format('d M Y'))
-            ->rawColumns(['action', 'status_label'])
+            ->rawColumns(['action', 'status_label', 'konfirmasi_label'])
             ->toJson();
     }
 
@@ -115,6 +120,20 @@ class MahasiswaController extends Controller
         ]);
     }
 
+    public function konfirmasiAkun(Request $request, Mahasiswa $mahasiswa): JsonResponse
+    {
+        if ($mahasiswa->tgl_konfirmasi_akun) {
+            return response()->json(['ok' => false, 'message' => 'Akun sudah aktif sebelumnya.'], 422);
+        }
+
+        $mahasiswa->update([
+            'tgl_konfirmasi_akun' => now(),
+            'user_konfirmasi_akun_id' => $request->user()->id,
+        ]);
+
+        return response()->json(['ok' => true, 'message' => 'Akun '.$mahasiswa->nama_lengkap.' berhasil diaktifkan.']);
+    }
+
     public function verifikasiBerkas(Request $request, Mahasiswa $mahasiswa): JsonResponse
     {
         $data = $request->validate(['approved' => ['required', 'boolean']]);
@@ -124,6 +143,18 @@ class MahasiswaController extends Controller
             'ok' => true,
             'message' => $data['approved'] ? 'Berkas terverifikasi.' : 'Verifikasi berkas dicabut.',
         ]);
+    }
+
+    public function impersonate(Mahasiswa $mahasiswa): RedirectResponse
+    {
+        session([
+            'impersonating' => true,
+            'impersonating_admin_id' => auth()->id(),
+        ]);
+
+        Auth::guard('mahasiswa')->login($mahasiswa);
+
+        return redirect()->route('camaba.dashboard');
     }
 
     public function inputSeleksi(Request $request, Mahasiswa $mahasiswa): JsonResponse

@@ -99,18 +99,18 @@ $(function () {
             chart: { type: 'area', height: 320, toolbar: { show: false } },
             series: [{ name: 'Pendaftar', data: d.trend.map(r => r.jumlah) }],
             xaxis: { categories: d.trend.map(r => r.label) },
-            colors: ['#1b00ff'],
-            stroke: { curve: 'smooth', width: 3 },
-            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0.1 } },
+            colors: ['#0d7c3f'],
+            stroke: { curve: 'smooth', width: 2.5 },
+            fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.05 } },
             dataLabels: { enabled: false },
-            grid: { borderColor: '#f3f4f6' },
+            grid: { borderColor: '#f1f5f9' },
         });
 
         makeChart('#chart-status', {
             chart: { type: 'pie', height: 320 },
             series: d.per_status.map(r => r.jumlah),
             labels: d.per_status.map(r => r.label),
-            colors: ['#10b981', '#ef4444', '#f59e0b', '#6b7280', '#3b82f6'],
+            colors: ['#16a34a', '#dc2626', '#d97706', '#94a3b8', '#475569'],
             legend: { position: 'bottom' },
         });
 
@@ -119,7 +119,7 @@ $(function () {
             series: [{ name: 'Pendaftar', data: d.per_prodi.map(r => r.jumlah) }],
             xaxis: { categories: d.per_prodi.map(r => r.label) },
             plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4 } },
-            colors: ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#ef4444'],
+            colors: ['#0d7c3f', '#16a34a', '#334155', '#475569', '#64748b', '#94a3b8'],
             dataLabels: { enabled: true },
             legend: { show: false },
         });
@@ -128,6 +128,7 @@ $(function () {
             chart: { type: 'donut', height: 320 },
             series: d.per_jalur.map(r => r.jumlah),
             labels: d.per_jalur.map(r => r.label),
+            colors: ['#0d7c3f', '#16a34a', '#334155', '#475569', '#94a3b8'],
             legend: { position: 'bottom' },
             plotOptions: { pie: { donut: { labels: { show: true, total: { show: true, label: 'Total' } } } } },
         });
@@ -137,7 +138,7 @@ $(function () {
             series: [{ name: 'Pendaftar', data: d.per_jenjang.map(r => r.jumlah) }],
             xaxis: { categories: d.per_jenjang.map(r => r.label) },
             plotOptions: { bar: { distributed: true, borderRadius: 4, columnWidth: '40%' } },
-            colors: ['#1b00ff', '#10b981', '#f59e0b', '#ef4444'],
+            colors: ['#0d7c3f', '#334155', '#64748b', '#94a3b8'],
             dataLabels: { enabled: true },
             legend: { show: false },
         });

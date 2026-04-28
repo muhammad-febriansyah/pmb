@@ -70,40 +70,55 @@
                         <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
                     </div>
                     <div class="modal-body">
-                        <div class="form-group">
-                            <label>Level <span class="text-danger">*</span></label>
-                            <select name="level" class="form-control" required>
-                                <option value="1">Negara</option>
-                                <option value="2">Propinsi</option>
-                                <option value="3">Kab/Kota</option>
-                                <option value="4">Kecamatan</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="group-induk" style="display:none;">
-                            <label>Induk <span class="text-danger">*</span></label>
-                            <select name="induk_dikti_code" class="form-control select2-modal" style="width: 100%;">
-                                <option value="">Pilih Induk</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Kode Dikti</label>
-                            <input type="text" name="dikti_code" class="form-control" maxlength="8">
-                        </div>
-                        <div class="form-group">
-                            <label>Nama Wilayah <span class="text-danger">*</span></label>
-                            <input type="text" name="nama" class="form-control" maxlength="100" required>
-                        </div>
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="form-group">
-                                    <label>Kode BPS</label>
-                                    <input type="text" name="kode_bps" class="form-control" maxlength="7">
-                                </div>
+                        <p class="text-muted small mb-3">Data administratif wilayah Indonesia (Negara → Propinsi → Kab/Kota → Kecamatan)</p>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Tipe &amp; Hierarki</div>
+                            <div class="form-group">
+                                <label>Level <span class="text-danger">*</span></label>
+                                <select name="level" class="form-control" required>
+                                    <option value="1">Negara</option>
+                                    <option value="2">Propinsi</option>
+                                    <option value="3">Kab/Kota</option>
+                                    <option value="4">Kecamatan</option>
+                                </select>
+                                <div class="field-hint">Pilih level hierarki wilayah</div>
                             </div>
-                            <div class="col-6">
-                                <div class="form-group">
-                                    <label>Kode Dagri</label>
-                                    <input type="text" name="kode_dagri" class="form-control" maxlength="7">
+                            <div class="form-group" id="group-induk" style="display:none;">
+                                <label>Induk <span class="text-danger">*</span></label>
+                                <select name="induk_dikti_code" class="form-control select2-modal" style="width: 100%;">
+                                    <option value="">Pilih Induk</option>
+                                </select>
+                                <div class="field-hint">Pilih wilayah level di atasnya</div>
+                            </div>
+                        </div>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Identitas Wilayah</div>
+                            <div class="form-group">
+                                <label>Kode Dikti</label>
+                                <input type="text" name="dikti_code" class="form-control" maxlength="8">
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Wilayah <span class="text-danger">*</span></label>
+                                <input type="text" name="nama" class="form-control" maxlength="100" required>
+                                <div class="field-hint">Nama resmi sesuai Permendagri</div>
+                            </div>
+                        </div>
+                        <div class="modal-section">
+                            <div class="modal-section-title">Kode Referensi</div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Kode BPS</label>
+                                        <input type="text" name="kode_bps" class="form-control" maxlength="7">
+                                        <div class="field-hint">Kode Badan Pusat Statistik (opsional)</div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Kode Dagri</label>
+                                        <input type="text" name="kode_dagri" class="form-control" maxlength="7">
+                                        <div class="field-hint">Kode Kementerian Dalam Negeri (opsional)</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
